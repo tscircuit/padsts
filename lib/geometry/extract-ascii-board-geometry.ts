@@ -838,15 +838,14 @@ const addRouteSectionGeometry = ({
   for (let lineIndex = 0; lineIndex < section.lines.length; lineIndex++) {
     const lineText = section.lines[lineIndex] ?? ""
     const source = section.records[lineIndex]?.provenance
-    const signalMatch = /^\*SIGNAL\*\s*(\S*)/u.exec(lineText.trim())
-    if (signalMatch) {
-      netName = signalMatch[1] ?? ""
+    const lineTokens = tokenizeLine(lineText)
+    if (lineTokens[0] === "*SIGNAL*") {
+      netName = lineTokens[1] ?? ""
       netSource = source
       resetRouteState()
       continue
     }
 
-    const lineTokens = tokenizeLine(lineText)
     if (lineTokens.length === 0 || lineTokens[0]?.startsWith("*REMARK")) {
       resetRouteState()
       continue
@@ -2312,14 +2311,14 @@ const getNetNamesByTerminal = ({
     if (section.name !== "NET" && section.name !== "ROUTE") continue
     let netName: string | undefined
     for (const lineText of section.lines) {
-      const signalMatch = /^\*SIGNAL\*\s*(\S*)/u.exec(lineText.trim())
-      if (signalMatch) {
-        netName = signalMatch[1] || undefined
+      const lineTokens = tokenizeLine(lineText)
+      if (lineTokens[0] === "*SIGNAL*") {
+        netName = lineTokens[1] || undefined
         continue
       }
       if (!netName || lineText.trimStart().startsWith("*")) continue
 
-      for (const token of tokenizeLine(lineText)) {
+      for (const token of lineTokens) {
         const separatorIndex = token.lastIndexOf(".")
         if (separatorIndex <= 0 || separatorIndex >= token.length - 1) {
           continue
